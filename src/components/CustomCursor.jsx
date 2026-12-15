@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
 import { useHackerMode } from '../context/HackerContext';
 import './CustomCursor.css';
@@ -10,6 +10,12 @@ const CustomCursor = () => {
   const { isHackerMode } = useHackerMode();
   const [hoverType, setHoverType] = useState('');
   const [isHidden, setIsHidden] = useState(true);
+  const isHiddenRef = useRef(true);
+  const isHackerModeRef = useRef(isHackerMode);
+
+  useEffect(() => {
+    isHackerModeRef.current = isHackerMode;
+  }, [isHackerMode]);
   
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
@@ -19,14 +25,27 @@ const CustomCursor = () => {
   const cursorY = useSpring(mouseY, springConfig);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia('(pointer: fine)').matches) {
+      return;
+    }
+
     const moveMouse = (e) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      if (isHidden) setIsHidden(false);
+      if (isHiddenRef.current) {
+        isHiddenRef.current = false;
+        setIsHidden(false);
+      }
     };
 
-    const handleMouseEnter = () => setIsHidden(false);
-    const handleMouseLeave = () => setIsHidden(true);
+    const handleMouseEnter = () => {
+      isHiddenRef.current = false;
+      setIsHidden(false);
+    };
+    const handleMouseLeave = () => {
+      isHiddenRef.current = true;
+      setIsHidden(true);
+    };
 
     const handleHoverStart = (e) => {
       const target = e.target.closest('a, button, .clickable');
@@ -34,7 +53,7 @@ const CustomCursor = () => {
         if (target.classList.contains('lang-toggle')) {
           setHoverType('translate');
         } else if (target.classList.contains('hero-character-trigger')) {
-          setHoverType(isHackerMode ? 'deactivate_hacker' : 'hacker');
+          setHoverType(isHackerModeRef.current ? 'deactivate_hacker' : 'hacker');
         } else if (target.getAttribute('target') === '_blank' || target.getAttribute('href')?.startsWith('http')) {
           setHoverType('open');
         } else {
@@ -44,9 +63,9 @@ const CustomCursor = () => {
     };
     const handleHoverEnd = () => setHoverType('');
 
-    window.addEventListener('mousemove', moveMouse);
-    window.addEventListener('mouseover', handleHoverStart);
-    window.addEventListener('mouseout', handleHoverEnd);
+    window.addEventListener('mousemove', moveMouse, { passive: true });
+    window.addEventListener('mouseover', handleHoverStart, { passive: true });
+    window.addEventListener('mouseout', handleHoverEnd, { passive: true });
     document.addEventListener('mouseenter', handleMouseEnter);
     document.addEventListener('mouseleave', handleMouseLeave);
 
@@ -57,14 +76,14 @@ const CustomCursor = () => {
       document.removeEventListener('mouseenter', handleMouseEnter);
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
-  }, [isHidden, mouseX, mouseY]);
+  }, [mouseX, mouseY]);
 
   return (
     <motion.div
       className={`custom-cursor-wrapper ${isHidden ? 'hidden' : ''}`}
       style={{
-        left: cursorX,
-        top: cursorY,
+        x: cursorX,
+        y: cursorY,
       }}
     >
       <AnimatePresence>

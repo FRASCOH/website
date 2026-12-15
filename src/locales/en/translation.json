@@ -14,7 +14,7 @@
   "about": {
     "title": "About Me",
     "profile_title": "Professional Profile",
-    "text": "Master's Degree in <strong>Cyber Security</strong> from the University of Milan and Bachelor's Degree in Computer Science from the University of Parma. Currently serving as <strong>AI & IT Security Engineer</strong> within the PMO & Technology Security function at Zefiro NET, managing strategic projects and compliance (<strong>NIS2, ISO 27001, GDPR</strong>). I combine a deep passion for <strong>cybersecurity</strong> and <strong>artificial intelligence</strong> with experience in <strong>IT Project Management</strong> and university teaching.",
+    "text": "Master's Degree in <strong>Cyber Security</strong> from the University of Milan and Bachelor's Degree in Computer Science from the University of Parma. Currently serving as <strong>IT Security Engineer & Corporate AI Lead</strong> within the PMO & Technology Security function at Zefiro NET, focusing on <strong>Technology Security, Cybersecurity Governance, AI adoption</strong>, strategic projects, and compliance (<strong>NIS2, ISO 27001, GDPR</strong>). I combine a deep passion for <strong>cybersecurity</strong> and <strong>artificial intelligence</strong> with experience in <strong>IT Project Management</strong> and university teaching.",
     "education": {
       "title": "Education",
       "master_title": "M.Sc. in Cyber Security",
@@ -73,10 +73,23 @@
     },
     "experience": {
       "title": "Work Experience",
-      "zefiro_title": "AI & IT Security Engineer",
+      "zefiro_title": "IT Security Engineer & Corporate AI Lead | PMO & Technology Security",
       "zefiro_company": "Zefiro Net srl",
       "zefiro_date": "Nov 2025 - Present",
-      "zefiro_desc": "PMO & Technology Security function. Management and supervision of IT and CyberSecurity projects, Risk Analysis, Vulnerability Assessment, GDPR, ISO 27001, Golden Power.",
+      "zefiro_roles": [
+        {
+          "title": "IT Security Engineer & Corporate AI Lead | PMO & Technology Security",
+          "date": "Dec 2026 - Present",
+          "current": true,
+          "desc": "Expanded responsibilities across Technology Security, Cybersecurity Governance, and PMO, with a formal appointment as Corporate AI Lead. Supporting AI project management, enterprise AI technology adoption, and business innovation."
+        },
+        {
+          "title": "IT Security Engineer | PMO & Technology Security",
+          "date": "Nov 2025 - Nov 2026",
+          "current": false,
+          "desc": "Management and coordination of cybersecurity and technology security projects, including PMO activities, security assessments, risk analysis, and security governance. Supporting regulatory compliance frameworks (GDPR, ISO 27001, NIS2, Golden Power)."
+        }
+      ],
       "prof_title": "University Professor",
       "prof_company": "University of Parma",
       "prof_date": "Oct 2024 - Present",

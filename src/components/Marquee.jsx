@@ -1,50 +1,53 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { supportsViewTimeline } from '../utils/scrollSupport';
 import './Marquee.css';
 
+const hasNativeViewTimeline = supportsViewTimeline();
+
+const ITEMS = [
+  'CYBERSECURITY',
+  'CORPORATE AI',
+  'IT PROJECT MANAGEMENT',
+  'NIS2',
+  'GDPR',
+  'ISO 27001',
+  'AGILE',
+  'PENETRATION TESTING'
+];
+
+const MARQUEE_ITEMS = [...ITEMS, ...ITEMS, ...ITEMS];
+
+const MarqueeTrack = () => (
+  <div className="marquee-track">
+    {MARQUEE_ITEMS.map((item, index) => (
+      <div key={index} className="marquee-item">
+        <span className="marquee-text">{item}</span>
+        <span className="marquee-separator">•</span>
+      </div>
+    ))}
+  </div>
+);
+
 const Marquee = () => {
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
+  const prefersReducedMotion = useReducedMotion();
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
-
-  const opacity = useTransform(smoothProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0]);
-  const scale = useTransform(smoothProgress, [0, 0.3, 0.7, 1], [0.95, 1, 1, 0.95]);
-  const blur = useTransform(smoothProgress, [0, 0.3, 0.7, 1], ["blur(10px)", "blur(0px)", "blur(0px)", "blur(10px)"]);
-
-  const items = [
-    "CYBERSECURITY",
-    "IT PROJECT MANAGEMENT",
-    "NIS2",
-    "GDPR",
-    "ISO 27001",
-    "AGILE",
-    "PENETRATION TESTING"
-  ];
-
-  const marqueeItems = [...items, ...items, ...items];
+  if (hasNativeViewTimeline) {
+    return (
+      <div className="marquee-container">
+        <MarqueeTrack />
+      </div>
+    );
+  }
 
   return (
-    <motion.div 
-      ref={containerRef}
+    <motion.div
       className="marquee-container"
-      style={{ opacity, scale, filter: blur }}
+      initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="marquee-track">
-        {marqueeItems.map((item, index) => (
-          <div key={index} className="marquee-item">
-            <span className="marquee-text">{item}</span>
-            <span className="marquee-separator">•</span>
-          </div>
-        ))}
-      </div>
+      <MarqueeTrack />
     </motion.div>
   );
 };

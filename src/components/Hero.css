@@ -8,6 +8,7 @@
   align-items: flex-start;
   padding: 4rem;
   overflow: hidden;
+  overflow: clip;
 }
 
 .hero .content-container {
@@ -37,11 +38,11 @@
   gap: 1rem;
   z-index: 20;
   text-decoration: none;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-scroll-indicator:hover {
-  transform: translateY(10px);
+  translate: 0 10px;
 }
 
 .hero-scroll-indicator:hover span {
@@ -213,7 +214,12 @@
 .lorenzo-wrapper {
   position: relative;
   display: inline-block;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
+}
+
+.frasconi-wrapper {
+  display: inline-block;
+  will-change: transform, opacity;
 }
 
 .hero-character-floating {
@@ -239,8 +245,160 @@
 .hero-badges-stack,
 .hero-top-left,
 .hero-scroll-indicator {
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hero-character-float {
+    0%, 100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -18px, 0);
+    }
+  }
+
+  .hero-character-float {
+    animation: hero-character-float 3.2s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes hero-meta-top-exit {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, -28px, 0);
+      }
+    }
+
+    @keyframes hero-meta-scroll-exit {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, 32px, 0);
+      }
+    }
+
+    @keyframes hero-lorenzo-exit {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      65% {
+        opacity: 0.45;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(-24vw, -5vh, 0) scale(0.94);
+      }
+    }
+
+    @keyframes hero-frasconi-exit {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      68% {
+        opacity: 0.45;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(24vw, 4vh, 0) scale(0.94);
+      }
+    }
+
+    @keyframes hero-character-exit {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      }
+      60% {
+        opacity: 0.6;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(4vw, -22vh, 0) scale(1.06) rotate(-5deg);
+      }
+    }
+
+    @keyframes hero-bio-exit {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(-2.5vw, -7vh, 0) scale(1.05);
+      }
+    }
+
+    @keyframes hero-badges-exit {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(2.5vw, -10vh, 0) scale(1.05);
+      }
+    }
+
+    .hero {
+      view-timeline-name: --hero-exit;
+      view-timeline-axis: block;
+    }
+
+    .hero-top-left {
+      animation: hero-meta-top-exit cubic-bezier(0.32, 0, 0.2, 1) both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 25%;
+    }
+
+    .hero-scroll-indicator {
+      animation: hero-meta-scroll-exit cubic-bezier(0.32, 0, 0.2, 1) both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 22%;
+    }
+
+    .lorenzo-wrapper {
+      animation: hero-lorenzo-exit cubic-bezier(0.22, 0, 0.18, 1) both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 80%;
+    }
+
+    .frasconi-wrapper {
+      animation: hero-frasconi-exit cubic-bezier(0.22, 0, 0.18, 1) both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 85%;
+    }
+
+    .hero-character-floating {
+      animation: hero-character-exit cubic-bezier(0.22, 0, 0.18, 1) both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 75%;
+    }
+
+    .hero-bio-short {
+      animation: hero-bio-exit cubic-bezier(0.25, 0, 0.2, 1) both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 58%;
+    }
+
+    .hero-badges-stack {
+      animation: hero-badges-exit cubic-bezier(0.25, 0, 0.2, 1) both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 62%;
+    }
+  }
+}
+
 /* Hacker Mode Press Interaction */
 .press-progress-ring {
   position: absolute;
@@ -254,7 +412,8 @@
 }
 
 .hero-character-trigger.pressing {
-  transform: scale(0.95);
+  scale: 0.95;
+  transition: scale 0.2s ease, filter 0.2s ease;
   filter: brightness(1.2);
 }
 

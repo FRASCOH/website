@@ -1,24 +1,96 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  useReducedMotion,
+  AnimatePresence
+} from 'framer-motion';
 import { useHackerMode } from '../context/HackerContext';
+import { supportsViewTimeline } from '../utils/scrollSupport';
 import lorenzoImg from '../images/lorenzo.png';
 import lorenzoHackImg from '../images/lorenzo_hack.png';
 import './Hero.css';
 
+const hasNativeScrollTimeline = supportsViewTimeline();
+
+const HeroScrollFallback = ({ targetRef, children }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ['start start', 'end start'],
+    layoutEffect: false
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 30,
+    mass: 0.35,
+    restDelta: 0.001
+  });
+
+  const metaOpacity = useTransform(smoothProgress, [0, 0.25], [1, 0]);
+  const metaTopY = useTransform(smoothProgress, [0, 0.25], [0, -28]);
+  const metaScrollY = useTransform(smoothProgress, [0, 0.22], [0, 32]);
+
+  const lorenzoX = useTransform(smoothProgress, [0, 0.8], ['0vw', '-24vw']);
+  const lorenzoY = useTransform(smoothProgress, [0, 0.8], ['0vh', '-5vh']);
+  const lorenzoScale = useTransform(smoothProgress, [0, 0.8], [1, 0.94]);
+  const lorenzoOpacity = useTransform(smoothProgress, [0, 0.52, 0.8], [1, 0.45, 0]);
+
+  const frasconiX = useTransform(smoothProgress, [0, 0.85], ['0vw', '24vw']);
+  const frasconiY = useTransform(smoothProgress, [0, 0.85], ['0vh', '4vh']);
+  const frasconiScale = useTransform(smoothProgress, [0, 0.85], [1, 0.94]);
+  const frasconiOpacity = useTransform(smoothProgress, [0, 0.58, 0.85], [1, 0.45, 0]);
+
+  const charX = useTransform(smoothProgress, [0, 0.75], ['0vw', '4vw']);
+  const charY = useTransform(smoothProgress, [0, 0.75], ['0vh', '-22vh']);
+  const charScale = useTransform(smoothProgress, [0, 0.75], [1, 1.06]);
+  const charRotate = useTransform(smoothProgress, [0, 0.75], [0, -5]);
+  const charOpacity = useTransform(smoothProgress, [0, 0.45, 0.75], [1, 0.6, 0]);
+
+  const bioX = useTransform(smoothProgress, [0, 0.58], ['0vw', '-2.5vw']);
+  const bioY = useTransform(smoothProgress, [0, 0.58], ['0vh', '-7vh']);
+  const bioScale = useTransform(smoothProgress, [0, 0.58], [1, 1.05]);
+  const bioOpacity = useTransform(smoothProgress, [0, 0.58], [1, 0]);
+
+  const badgesX = useTransform(smoothProgress, [0, 0.62], ['0vw', '2.5vw']);
+  const badgesY = useTransform(smoothProgress, [0, 0.62], ['0vh', '-10vh']);
+  const badgesScale = useTransform(smoothProgress, [0, 0.62], [1, 1.05]);
+  const badgesOpacity = useTransform(smoothProgress, [0, 0.62], [1, 0]);
+
+  if (prefersReducedMotion) {
+    return children({});
+  }
+
+  return children({
+    metaTop: { opacity: metaOpacity, y: metaTopY },
+    metaScroll: { opacity: metaOpacity, y: metaScrollY },
+    lorenzo: { x: lorenzoX, y: lorenzoY, scale: lorenzoScale, opacity: lorenzoOpacity },
+    frasconi: { x: frasconiX, y: frasconiY, scale: frasconiScale, opacity: frasconiOpacity },
+    character: { x: charX, y: charY, scale: charScale, rotate: charRotate, opacity: charOpacity },
+    bio: { x: bioX, y: bioY, scale: bioScale, opacity: bioOpacity },
+    badges: { x: badgesX, y: badgesY, scale: badgesScale, opacity: badgesOpacity }
+  });
+};
+
 const Hero = () => {
   const { t } = useTranslation();
   const { isHackerMode, setIsHackerMode, toLeet } = useHackerMode();
+  const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef(null);
 
   const [isPressing, setIsPressing] = useState(false);
   const [pressProgress, setPressProgress] = useState(0);
   const pressTimer = useRef(null);
   const progressInterval = useRef(null);
 
-  const handlePressStart = (e) => {
+  const handlePressStart = () => {
     setIsPressing(true);
     setPressProgress(0);
-    
+
     const startTime = Date.now();
     progressInterval.current = setInterval(() => {
       const elapsed = Date.now() - startTime;
@@ -41,68 +113,23 @@ const Hero = () => {
     setPressProgress(0);
   };
 
-  const { scrollY } = useScroll({
-    layoutEffect: false
-  });
-
-  // Optimized spring for smooth tracking without heavy overhead
-  const smoothScrollY = useSpring(scrollY, {
-    stiffness: 100,
-    damping: 30,
-    mass: 1,
-    restDelta: 0.1
-  });
-
-  // Define scroll range, starts immediately
-  const start = 0;
-  const end = 1000;
-
-  // Top Left & Scroll Indicator (fade out earlier)
-  const metaOpacity = useTransform(smoothScrollY, [0, 150], [1, 0]);
-  const metaBlur = useTransform(smoothScrollY, [0, 150], ["blur(0px)", "blur(10px)"]);
-
-  // Lorenzo: Left + Glassmorphism Dissolve
-  const lorenzoX = useTransform(smoothScrollY, [start, end], [0, -600]);
-  const lorenzoOpacity = useTransform(smoothScrollY, [start, end - 200], [1, 0]);
-  const lorenzoBlur = useTransform(smoothScrollY, [start, end - 100], ["blur(0px)", "blur(8px)"]);
-
-  // Frasconi: Right + Glassmorphism Dissolve
-  const frasconiX = useTransform(smoothScrollY, [start, end], [0, 600]);
-  const frasconiOpacity = useTransform(smoothScrollY, [start, end - 200], [1, 0]);
-  const frasconiBlur = useTransform(smoothScrollY, [start, end - 100], ["blur(0px)", "blur(8px)"]);
-
-  // Character: up, parabolic left, fade
-  const charY = useTransform(smoothScrollY, [start, end + 200], [0, -1000]);
-  const charX = useTransform(smoothScrollY, [start, end + 200], [0, -400]);
-  const charOpacity = useTransform(smoothScrollY, [start, end], [1, 0]);
-
-  // Bio: Zoom 2x + Glassmorphism Dissolve
-  const bioScale = useTransform(smoothScrollY, [start, end - 400], [1, 2]);
-  const bioOpacity = useTransform(smoothScrollY, [start, end - 200], [1, 0]);
-  const bioBlur = useTransform(smoothScrollY, [start, end - 100], ["blur(0px)", "blur(6px)"]);
-
-  // Badges: Zoom 2x + Glassmorphism Dissolve
-  const badgesScale = useTransform(smoothScrollY, [start, end - 400], [1, 2]);
-  const badgesOpacity = useTransform(smoothScrollY, [start, end - 200], [1, 0]);
-  const badgesBlur = useTransform(smoothScrollY, [start, end - 100], ["blur(0px)", "blur(6px)"]);
-
   const renderSubtitle = () => {
     return t('hero.subtitle');
   };
 
-  return (
-    <section className="hero" id="home">
+  const renderHeroContent = (scrollStyles) => (
+    <>
       <motion.div
         className="hero-top-left font-mono"
-        style={{ opacity: metaOpacity, filter: metaBlur }}
+        style={scrollStyles.metaTop}
       >
-        AI & IT SECURITY ENGINEER
+        IT SECURITY ENGINEER &amp; CORPORATE AI LEAD
       </motion.div>
 
       <motion.a
         href="#about"
         className="hero-scroll-indicator font-mono clickable"
-        style={{ opacity: metaOpacity, filter: metaBlur }}
+        style={scrollStyles.metaScroll}
       >
         <span>SCROLL</span>
         <div className="scroll-line"></div>
@@ -112,70 +139,56 @@ const Hero = () => {
         <div className="hero-main">
           <motion.h1
             className="hero-display-name"
-            initial={{ opacity: 0, y: 50 }}
+            initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 36 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}
           >
             <motion.span
               className="lorenzo-wrapper"
-              style={{
-                x: lorenzoX,
-                opacity: lorenzoOpacity,
-                filter: lorenzoBlur,
-                display: 'inline-block'
-              }}
+              style={scrollStyles.lorenzo}
             >
               {toLeet("Lorenzo")}
-                <motion.div
-                  className={`hero-character-floating hero-character-trigger clickable ${isPressing ? 'pressing' : ''}`}
-                  onMouseDown={handlePressStart}
-                  onMouseUp={handlePressEnd}
-                  onMouseLeave={handlePressEnd}
-                  onTouchStart={handlePressStart}
-                  onTouchEnd={handlePressEnd}
-                  style={{
-                    x: charX,
-                    y: charY,
-                    opacity: charOpacity
-                  }}
-                >
-                  <AnimatePresence>
-                    {isPressing && (
-                      <motion.svg 
-                        className="press-progress-ring" 
-                        viewBox="0 0 100 100"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                      >
-                        <circle 
-                          cx="50" cy="50" r="45" 
-                          fill="none" 
-                          stroke="var(--accent-neon)" 
-                          strokeWidth="5"
-                          strokeDasharray="283"
-                          strokeDashoffset={283 - (283 * pressProgress) / 100}
-                          strokeLinecap="round"
-                        />
-                      </motion.svg>
-                    )}
-                  </AnimatePresence>
-                  <motion.div
-                    animate={{ y: [0, -20, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                  >
-                    <img src={isHackerMode ? lorenzoHackImg : lorenzoImg} alt="Stylized Character" />
-                  </motion.div>
-                </motion.div>
+              <motion.div
+                className={`hero-character-floating hero-character-trigger clickable ${isPressing ? 'pressing' : ''}`}
+                onMouseDown={handlePressStart}
+                onMouseUp={handlePressEnd}
+                onMouseLeave={handlePressEnd}
+                onTouchStart={handlePressStart}
+                onTouchEnd={handlePressEnd}
+                style={scrollStyles.character}
+              >
+                <AnimatePresence>
+                  {isPressing && (
+                    <motion.svg
+                      className="press-progress-ring"
+                      viewBox="0 0 100 100"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                    >
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="45"
+                        fill="none"
+                        stroke="var(--accent-neon)"
+                        strokeWidth="5"
+                        strokeDasharray="283"
+                        strokeDashoffset={283 - (283 * pressProgress) / 100}
+                        strokeLinecap="round"
+                      />
+                    </motion.svg>
+                  )}
+                </AnimatePresence>
+                <div className="hero-character-float">
+                  <img src={isHackerMode ? lorenzoHackImg : lorenzoImg} alt="Stylized Character" />
+                </div>
+              </motion.div>
             </motion.span>
             <br />
             <motion.span
-              style={{
-                x: frasconiX,
-                opacity: frasconiOpacity,
-                filter: frasconiBlur,
-                display: 'inline-block'
-              }}
+              className="frasconi-wrapper"
+              style={scrollStyles.frasconi}
             >
               {toLeet("Frasconi")}
             </motion.span>
@@ -185,26 +198,18 @@ const Hero = () => {
         <div className="hero-bottom">
           <motion.div
             className="hero-bio-short"
-            style={{
-              scale: bioScale,
-              opacity: bioOpacity,
-              filter: bioBlur
-            }}
+            style={scrollStyles.bio}
           >
             <p>{renderSubtitle()}</p>
           </motion.div>
 
           <motion.div
             className="hero-badges-stack"
-            style={{
-              scale: badgesScale,
-              opacity: badgesOpacity,
-              filter: badgesBlur
-            }}
+            style={scrollStyles.badges}
           >
             <div className="badge-pill available">
               <span className="dot"></span>
-              {toLeet("AI & IT Security Engineer")}
+              {toLeet("IT Security Engineer & Corporate AI Lead")}
             </div>
             <div className="badge-pill">
               {toLeet("ITALY")}
@@ -215,6 +220,18 @@ const Hero = () => {
           </motion.div>
         </div>
       </div>
+    </>
+  );
+
+  return (
+    <section className="hero" id="home" ref={heroRef}>
+      {hasNativeScrollTimeline ? (
+        renderHeroContent({})
+      ) : (
+        <HeroScrollFallback targetRef={heroRef}>
+          {renderHeroContent}
+        </HeroScrollFallback>
+      )}
     </section>
   );
 };

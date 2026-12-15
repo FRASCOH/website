@@ -1,24 +1,18 @@
 import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Globe, Apple, CodeXml, ExternalLink, ArrowUpRight, Send } from 'lucide-react';
 import { useHackerMode } from '../context/HackerContext';
+import { supportsViewTimeline } from '../utils/scrollSupport';
 import './Projects.css';
+
+const hasNativeViewTimeline = supportsViewTimeline();
 
 const Projects = () => {
   const { t } = useTranslation();
   const { toLeet } = useHackerMode();
+  const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef(null);
-  const headerRef = useRef(null);
-
-  const { scrollYProgress: headerScroll } = useScroll({
-    target: headerRef,
-    offset: ["start end", "center center", "end start"]
-  });
-
-  const headerOpacity = useTransform(headerScroll, [0.05, 0.2, 0.8, 0.95], [0, 1, 1, 0]);
-  const headerY = useTransform(headerScroll, [0.05, 0.2, 0.8, 0.95], [20, 0, 0, -20]);
-  const headerBlur = useTransform(headerScroll, [0.05, 0.2, 0.8, 0.95], ["blur(8px)", "blur(0px)", "blur(0px)", "blur(8px)"]);
 
   // 1. First & Flagship Project: Monitor ACN NIS2 (Cross-Platform)
   const featuredProject = {
@@ -62,33 +56,47 @@ const Projects = () => {
     }
   ];
 
+  const headerContent = (
+    <>
+      <div>
+        <h2 className="section-title text-gradient">{t('projects.title')}</h2>
+      </div>
+      <a 
+        href="https://github.com/FRASCOH" 
+        target="_blank" 
+        rel="noreferrer" 
+        className="btn btn-secondary font-mono"
+      >
+        {t('projects.view_all')}
+      </a>
+    </>
+  );
+
   return (
     <section className="projects-section" id="projects" ref={sectionRef}>
       <div className="content-container">
-        <motion.div
-          ref={headerRef}
-          className="projects-header"
-          style={{ opacity: headerOpacity, y: headerY, filter: headerBlur }}
-        >
-          <div>
-            <h2 className="section-title text-gradient">{t('projects.title')}</h2>
+        {hasNativeViewTimeline ? (
+          <div className="projects-header">
+            {headerContent}
           </div>
-          <a 
-            href="https://github.com/FRASCOH" 
-            target="_blank" 
-            rel="noreferrer" 
-            className="btn btn-secondary font-mono"
+        ) : (
+          <motion.div
+            className="projects-header"
+            initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
-            {t('projects.view_all')}
-          </a>
-        </motion.div>
+            {headerContent}
+          </motion.div>
+        )}
 
         {/* FEATURED PROJECT: Monitor ACN NIS2 */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="project-featured-card glass-panel"
         >
           <div className="featured-card-header">
@@ -187,7 +195,7 @@ const Projects = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.45, delay: idx * 0.06 }}
+              transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="compact-project-card glass-panel"
             >
               <div className="compact-card-header">

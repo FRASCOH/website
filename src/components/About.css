@@ -3,6 +3,36 @@
   position: relative;
   z-index: 10;
   overflow-x: hidden;
+  overflow-x: clip;
+}
+
+.about-scroll-item {
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes about-item-flow {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 28px, 0) scale(0.985);
+      }
+      18%, 82% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, -22px, 0) scale(0.985);
+      }
+    }
+
+    .about-scroll-item {
+      animation: about-item-flow linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
 }
 
 .about-editorial {
@@ -113,6 +143,51 @@
 .item-desc {
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+.role-progression {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  position: relative;
+  padding-left: 1.5rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.role-progression-step {
+  position: relative;
+}
+
+.role-step-dot {
+  position: absolute;
+  left: calc(-1.5rem - 4.5px);
+  top: 0.4rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.role-progression-step.is-current .role-step-dot {
+  background: var(--accent-neon);
+  box-shadow: 0 0 10px var(--accent-neon);
+}
+
+.role-step-date {
+  display: inline-block;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+  letter-spacing: 0.5px;
+}
+
+.role-progression-step.is-current .role-step-date {
+  color: var(--accent-neon);
+}
+
+.role-progression .item-title {
+  font-size: 1.35rem;
+  margin-bottom: 0.6rem;
 }
 
 /* 2. ISTRUZIONE ACCADEMICA */
@@ -361,6 +436,10 @@
     font-size: 1.2rem;
     margin-bottom: 0.4rem;
     word-break: break-word;
+  }
+
+  .role-progression .item-title {
+    font-size: 1.1rem;
   }
 
   .item-desc {

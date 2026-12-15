@@ -145,6 +145,28 @@
 .footer-giant .content-container {
   position: relative;
   z-index: 20;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes footer-reveal-flow {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 44px, 0) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .footer-reveal {
+      animation: footer-reveal-flow cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
 }
 
 .flying-avatar-easter {

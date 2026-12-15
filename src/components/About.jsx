@@ -1,28 +1,27 @@
 import { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
+import { supportsViewTimeline } from '../utils/scrollSupport';
 import './About.css';
 
+const hasNativeViewTimeline = supportsViewTimeline();
+
 const AboutItem = ({ children }) => {
-  const itemRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: itemRef,
-    offset: ["start end", "center center", "end start"]
-  });
+  const prefersReducedMotion = useReducedMotion();
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
-
-  const opacity = useTransform(smoothProgress, [0.05, 0.15, 0.85, 0.95], [0, 1, 1, 0]);
-  const y = useTransform(smoothProgress, [0.05, 0.15, 0.85, 0.95], [30, 0, 0, -30]);
-  const blur = useTransform(smoothProgress, [0.05, 0.15, 0.85, 0.95], ["blur(8px)", "blur(0px)", "blur(0px)", "blur(8px)"]);
+  if (hasNativeViewTimeline) {
+    return <div className="about-scroll-item">{children}</div>;
+  }
 
   return (
-    <motion.div ref={itemRef} style={{ opacity, y, filter: blur }}>
+    <motion.div
+      className="about-scroll-item"
+      initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
       {children}
     </motion.div>
   );
@@ -103,27 +102,48 @@ const About = () => {
                 <h3 className="editorial-title font-mono">{t('about.experience.title')}</h3>
               </AboutItem>
               <div className="clean-list">
-                {experiences.map((exp) => (
-                  <AboutItem key={exp}>
-                    <div className="clean-list-item">
-                      <div className="item-meta">
-                        <span className="item-date font-mono">{t(`about.experience.${exp}_date`)}</span>
-                        <a
-                          href={experienceLinks[exp]}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="item-company text-gradient clickable"
-                        >
-                          {t(`about.experience.${exp}_company`)}
-                        </a>
+                {experiences.map((exp) => {
+                  const roles = t(`about.experience.${exp}_roles`, { returnObjects: true });
+                  return (
+                    <AboutItem key={exp}>
+                      <div className="clean-list-item">
+                        <div className="item-meta">
+                          <span className="item-date font-mono">{t(`about.experience.${exp}_date`)}</span>
+                          <a
+                            href={experienceLinks[exp]}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="item-company text-gradient clickable"
+                          >
+                            {t(`about.experience.${exp}_company`)}
+                          </a>
+                        </div>
+                        <div className="item-content">
+                          {Array.isArray(roles) ? (
+                            <div className="role-progression">
+                              {roles.map((role, idx) => (
+                                <div
+                                  key={idx}
+                                  className={`role-progression-step ${role.current ? 'is-current' : ''}`}
+                                >
+                                  <span className="role-step-dot" aria-hidden="true" />
+                                  <span className="role-step-date font-mono">{role.date}</span>
+                                  <h4 className="item-title">{role.title}</h4>
+                                  <p className="item-desc">{role.desc}</p>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <>
+                              <h4 className="item-title">{t(`about.experience.${exp}_title`)}</h4>
+                              <p className="item-desc">{t(`about.experience.${exp}_desc`)}</p>
+                            </>
+                          )}
+                        </div>
                       </div>
-                      <div className="item-content">
-                        <h4 className="item-title">{t(`about.experience.${exp}_title`)}</h4>
-                        <p className="item-desc">{t(`about.experience.${exp}_desc`)}</p>
-                      </div>
-                    </div>
-                  </AboutItem>
-                ))}
+                    </AboutItem>
+                  );
+                })}
               </div>
             </div>
 
