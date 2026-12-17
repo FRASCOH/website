@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supporto — ImproveSkill</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #131315;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f5f7;
+      --muted: #98989f;
+      --accent: #b5dec3;
+      --lavender: #cbbee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 18px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 26px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(181, 222, 195, 0.12);
+      border: 1px solid rgba(181, 222, 195, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+    h2 { margin: 26px 0 8px; font-size: 18px; color: var(--accent); }
+    p, li { color: #d6d6dc; font-size: 15px; }
+    ul { padding-left: 20px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .pill-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      background: rgba(181, 222, 195, 0.15);
+      border: 1px solid rgba(181, 222, 195, 0.35);
+      color: var(--accent);
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="badge">ImproveSkill • Supporto</span>
+    <h1>ImproveSkill</h1>
+    <p>
+      Impara <strong>AI Software Engineering</strong>, <strong>Cybersecurity</strong>, <strong>GRC</strong> e
+      <strong>Quantum &amp; Post-Quantum Cryptography</strong> con teoria, laboratori pratici su Mac e quiz,
+      oltre a <strong>500 pillole teoriche Non-Tech</strong> (Astrologia, Biologia, Orologeria, Geografia e Fun Facts).
+    </p>
+
+    <h2>Domande frequenti</h2>
+    <ul>
+      <li><strong>Come funziona la sincronizzazione?</strong> I tuoi progressi (XP, streak, moduli e pillole salvate) si sincronizzano automaticamente con il tuo account iCloud privato.</li>
+      <li><strong>Come azzero i progressi?</strong> Apri il menu del percorso in alto a destra nella schermata Oggi oppure scorri in fondo alla tab Profilo e tocca <em>Azzera progressi</em>.</li>
+      <li><strong>Come rivedo il tutorial iniziale?</strong> Apri il menu del percorso nella schermata Oggi e seleziona <em>Rivedi tutorial app</em>.</li>
+    </ul>
+
+    <h2>Hai bisogno di aiuto?</h2>
+    <p>
+      Per segnalazioni di bug, richieste di nuovi percorsi o assistenza tecnica, apri una Issue sul repository GitHub
+      di ImproveSkill oppure contatta lo sviluppatore.
+    </p>
+
+    <div class="pill-row">
+      <a class="btn" href="./privacy.html">Leggi l'Informativa sulla Privacy</a>
+    </div>
+
+    <footer>
+      <span>Made by Lorenzo Frasconi</span>
+      <a href="./privacy.html">Privacy Policy →</a>
+    </footer>
+  </main>
+</body>
+</html>
